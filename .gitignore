@@ -10,6 +10,15 @@ out-tsc
 
 # dependencies
 node_modules
+.pythonlibs/
+.venv/
+__pycache__/
+*.py[cod]
+
+# local WhatsApp authentication state and bot configuration
+.whatsapp-session/
+.env
+my_chat_history.txt
 
 # IDEs and editors
 /.idea

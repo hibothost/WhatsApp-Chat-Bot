@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "WhatsApp Bot Control"
+description = "A secure browser control panel for configuring, starting, stopping, and monitoring the local WhatsApp Web and Gemini bot."
+version = "1.0.0"
+id = "artifacts/whatsapp-bot-control"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22319
+
+[services.development]
+run = "pnpm --filter @workspace/whatsapp-bot-control run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/whatsapp-bot-control", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/whatsapp-bot-control/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22319"
+BASE_PATH = "/"

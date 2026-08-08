@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parent
 SESSION_DIR = ROOT / ".whatsapp-session"
 CHAT_HISTORY_FILE = ROOT / "my_chat_history.txt"
 MODEL = "gemini-2.5-flash"
-POLL_SECONDS = 2.0
+POLL_SECONDS = float(os.getenv("POLL_SECONDS", "2"))
 
 logging.basicConfig(
     level=os.getenv("LOG_LEVEL", "INFO").upper(),

@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: bot
+    description: WhatsApp bot controls
 paths:
   /healthz:
     get:
@@ -24,6 +26,76 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /bot/status:
+    get:
+      operationId: getBotStatus
+      tags: [bot]
+      summary: Get WhatsApp bot status
+      responses:
+        "200":
+          description: Current bot process state and configuration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotStatus"
+  /bot/config:
+    put:
+      operationId: updateBotConfig
+      tags: [bot]
+      summary: Update WhatsApp bot configuration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BotConfigInput"
+      responses:
+        "200":
+          description: Saved bot configuration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotConfig"
+        "400":
+          description: Invalid configuration
+  /bot/start:
+    post:
+      operationId: startBot
+      tags: [bot]
+      summary: Start the WhatsApp bot
+      responses:
+        "200":
+          description: Bot start request accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotStatus"
+        "409":
+          description: Bot is already running
+  /bot/stop:
+    post:
+      operationId: stopBot
+      tags: [bot]
+      summary: Stop the WhatsApp bot
+      responses:
+        "200":
+          description: Bot stop request accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotStatus"
+  /bot/logs:
+    get:
+      operationId: getBotLogs
+      tags: [bot]
+      summary: Get recent bot logs
+      responses:
+        "200":
+          description: Recent bot output
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotLogs"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +105,58 @@ components:
           type: string
       required:
         - status
+    BotConfigInput:
+      type: object
+      properties:
+        whitelist:
+          type: string
+          description: Comma-separated chat names or phone-number fragments
+        dryRun:
+          type: boolean
+        headless:
+          type: boolean
+        pollSeconds:
+          type: number
+          minimum: 1
+          maximum: 30
+      required:
+        - whitelist
+        - dryRun
+        - headless
+        - pollSeconds
+    BotConfig:
+      allOf:
+        - $ref: "#/components/schemas/BotConfigInput"
+        - type: object
+          required: [historyFile, historyLineCount]
+          properties:
+            historyFile:
+              type: string
+            historyLineCount:
+              type: number
+    BotStatus:
+      type: object
+      required: [state, pid, config, sessionExists, historyLineCount]
+      properties:
+        state:
+          type: string
+          enum: [stopped, starting, running, stopping, failed, disconnected]
+        pid:
+          type: ["number", "null"]
+        message:
+          type: string
+        sessionExists:
+          type: boolean
+        historyLineCount:
+          type: number
+        config:
+          $ref: "#/components/schemas/BotConfig"
+    BotLogs:
+      type: object
+      required: [lines]
+      properties:
+        lines:
+          type: array
+          items:
+            type: string
 

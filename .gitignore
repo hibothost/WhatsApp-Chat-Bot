@@ -17,6 +17,7 @@ __pycache__/
 
 # local WhatsApp authentication state and bot configuration
 .whatsapp-session/
+.whatsapp-bot-config.json
 .env
 my_chat_history.txt
 
